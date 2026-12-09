@@ -47,7 +47,7 @@ public:
 
     std::size_t hits() const {
     std::lock_guard<std::mutex> lock(mutex_);
-    return hits_;
+    return items_.size();
 }
 std::size_t misses() const {
     std::lock_guard<std::mutex> lock(mutex_);
