@@ -58,7 +58,7 @@ int main() {
     test_update_existing_key();
     test_capacity_respected();
     test_zero_capacity_throws();
-    test_hits_miss_counters();
+    test_hit_miss_counters();
     std::cout << "All tests passed\n";
     return 0;
 }
