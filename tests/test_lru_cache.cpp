@@ -43,12 +43,22 @@ static void test_zero_capacity_throws() {
     assert(threw);
 }
 
+ static void test_hit_miss_counters() {
+    LRUCache<int, int> c(2);
+    c.put(1, 10);
+    c.get(1);   // hit
+    c.get(2);   // miss
+    assert(c.hits() == 1);
+    assert(c.misses() == 1);
+}
+
 int main() {
     test_basic_get_put();
     test_evicts_least_recently_used();
     test_update_existing_key();
     test_capacity_respected();
     test_zero_capacity_throws();
+    test_hits_miss_counters();
     std::cout << "All tests passed\n";
     return 0;
 }

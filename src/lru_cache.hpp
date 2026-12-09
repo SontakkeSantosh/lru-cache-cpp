@@ -20,7 +20,11 @@ public:
     std::optional<V> get(const K& key) {
         std::lock_guard<std::mutex> lock(mutex_);
         auto it = index_.find(key);
-        if (it == index_.end()) return std::nullopt;
+        if (it == index_.end()){
+            ++misses_;
+         return std::nullopt;
+        }
+        ++hits_;
         items_.splice(items_.begin(), items_, it->second);  // move to front
         return it->second->second;
     }
@@ -41,15 +45,26 @@ public:
         index_[key] = items_.begin();
     }
 
-    std::size_t size() const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        return items_.size();
-    }
+    std::size_t hits() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return hits_;
+}
+std::size_t misses() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return misses_;
+}
+double hit_rate() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::size_t total = hits_ + misses_;
+    return total ? static_cast<double>(hits_) / total : 0.0;
+}
 
 private:
     using Item = std::pair<K, V>;
     std::size_t capacity_;
     std::list<Item> items_;
     std::unordered_map<K, typename std::list<Item>::iterator> index_;
+    std::size_t hits_ =0;
+    std::size_t misses_ =0;
     mutable std::mutex mutex_;
 };
