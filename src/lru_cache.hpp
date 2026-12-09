@@ -44,10 +44,14 @@ public:
         items_.emplace_front(key, std::move(value));
         index_[key] = items_.begin();
     }
+    std::size_t size() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return items_.size();
+    }
 
     std::size_t hits() const {
     std::lock_guard<std::mutex> lock(mutex_);
-    return items_.size();
+    return hits_;
 }
 std::size_t misses() const {
     std::lock_guard<std::mutex> lock(mutex_);
